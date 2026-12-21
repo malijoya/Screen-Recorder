@@ -1,0 +1,75 @@
+namespace ScreenForge.Core.Interfaces;
+
+/// <summary>
+/// Captures video frames from a display, window, or region.
+/// </summary>
+public interface IScreenCaptureService : IAsyncDisposable
+{
+    Task InitializeAsync(CancellationToken cancellationToken = default);
+    Task StartAsync(CancellationToken cancellationToken = default);
+    Task StopAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Captures PCM audio samples from a system loopback or microphone device.
+/// </summary>
+public interface IAudioCaptureService : IAsyncDisposable
+{
+    Task InitializeAsync(CancellationToken cancellationToken = default);
+    Task StartAsync(CancellationToken cancellationToken = default);
+    Task StopAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Mixes, resamples, and channel-converts independent audio streams onto a unified timeline.
+/// </summary>
+public interface IAudioMixer : IDisposable
+{
+    void Reset();
+}
+
+/// <summary>
+/// Encodes raw video frames into compressed elementary packets.
+/// </summary>
+public interface IVideoEncoder : IAsyncDisposable
+{
+    Task InitializeAsync(CancellationToken cancellationToken = default);
+    Task FlushAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Encodes mixed PCM audio into compressed elementary packets.
+/// </summary>
+public interface IAudioEncoder : IAsyncDisposable
+{
+    Task InitializeAsync(CancellationToken cancellationToken = default);
+    Task FlushAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Muxes encoded video and audio packets into a finalized MP4 container.
+/// </summary>
+public interface IMediaMuxer : IAsyncDisposable
+{
+    Task InitializeAsync(string outputPath, CancellationToken cancellationToken = default);
+    Task FinalizeAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Manages local recording files, temporary files, and output directories.
+/// </summary>
+public interface IRecordingStorage
+{
+    string GetDefaultOutputDirectory();
+    string CreateTemporaryRecordingPath(string outputDirectory);
+    string CreateFinalRecordingPath(string outputDirectory, DateTimeOffset timestamp);
+}
+
+/// <summary>
+/// Enumerates available displays, windows, and audio capture devices.
+/// </summary>
+public interface IDeviceEnumerationService
+{
+    Task<IReadOnlyList<string>> GetDisplaysAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<string>> GetMicrophonesAsync(CancellationToken cancellationToken = default);
+}

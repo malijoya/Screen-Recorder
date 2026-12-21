@@ -1,0 +1,35 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.nupkg
+*.snupkg
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+publish/
+
+# Rider / JetBrains
+.idea/
+*.sln.DotSettings.user
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ScreenForge local runtime artifacts
+*.mp4
+*.mkv
+*.tmp
+logs/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
