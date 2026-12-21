@@ -5,6 +5,8 @@ using ScreenForge.Core.Interfaces;
 using ScreenForge.Core.Services;
 using ScreenForge.Infrastructure.Capture;
 using ScreenForge.Infrastructure.Devices;
+using ScreenForge.Infrastructure.Encoding;
+using ScreenForge.Infrastructure.Storage;
 
 namespace ScreenForge.App;
 
@@ -39,8 +41,10 @@ public partial class App : Application
         services.AddLogging();
 
         services.AddSingleton<IRecordingClock, RecordingClock>();
+        services.AddSingleton<IRecordingStorage, LocalRecordingStorage>();
         services.AddSingleton<IDeviceEnumerationService, WindowsDeviceEnumerationService>();
         services.AddTransient<IScreenCaptureService, WgcScreenCaptureService>();
+        services.AddTransient<IVideoEncoder, FfmpegVideoEncoder>();
 
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<RecordingViewModel>();

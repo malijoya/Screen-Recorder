@@ -35,11 +35,13 @@ public interface IAudioMixer : IDisposable
 }
 
 /// <summary>
-/// Encodes raw video frames into compressed elementary packets.
+/// Encodes raw video frames into compressed elementary packets or MP4 output.
 /// </summary>
 public interface IVideoEncoder : IAsyncDisposable
 {
-    Task InitializeAsync(CancellationToken cancellationToken = default);
+    string ActiveEncoderName { get; }
+    Task InitializeAsync(VideoEncoderSettings settings, string outputPath, CancellationToken cancellationToken = default);
+    Task EncodeFrameAsync(CapturedVideoFrame frame, CancellationToken cancellationToken = default);
     Task FlushAsync(CancellationToken cancellationToken = default);
 }
 

@@ -47,3 +47,9 @@
 - **Decision:** Define all pipeline contracts (`IRecordingService`, `IScreenCaptureService`, `IAudioCaptureService`, `IVideoEncoder`, `IAudioEncoder`, `IMediaMuxer`, `IRecordingClock`) in `ScreenForge.Core`.
 - **Alternatives:** Direct concrete classes in Infrastructure.
 - **Consequences:** Full unit testability of state machine, clock, and orchestration via mocks.
+
+## ADR-009: Managed FFmpeg Subprocess with Stdin Pipe for Milestone 4
+- **Context:** Milestone 4 requires reliable H.264 -> MP4 encoding with hardware detection (`h264_nvenc`, `h264_qsv`, `h264_amf`) and software fallback (`libx264`), without destabilizing the .NET process with `unsafe` `FFmpeg.AutoGen` native pointers.
+- **Decision:** Implement `FfmpegVideoEncoder` using a managed `ffmpeg.exe` subprocess with `StandardInput` rawvideo (`bgra`) pipe, explicit process lifecycle management, and `.tmp` -> `.mp4` atomic finalization.
+- **Alternatives:** `FFmpeg.AutoGen` (higher `unsafe` complexity), named pipes (more complex setup for single-stream video).
+- **Consequences:** Process-isolated, easy to debug, and replaceable behind `IVideoEncoder`. **Licensing note:** `libx264` is GPL; before public distribution, either comply with GPL or ship an LGPL FFmpeg build using hardware encoders / `libopenh264`.
