@@ -2,6 +2,8 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using ScreenForge.App.ViewModels;
 using ScreenForge.Core.Interfaces;
+using ScreenForge.Core.Services;
+using ScreenForge.Infrastructure.Capture;
 using ScreenForge.Infrastructure.Devices;
 
 namespace ScreenForge.App;
@@ -36,7 +38,9 @@ public partial class App : Application
     {
         services.AddLogging();
 
+        services.AddSingleton<IRecordingClock, RecordingClock>();
         services.AddSingleton<IDeviceEnumerationService, WindowsDeviceEnumerationService>();
+        services.AddTransient<IScreenCaptureService, WgcScreenCaptureService>();
 
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<RecordingViewModel>();

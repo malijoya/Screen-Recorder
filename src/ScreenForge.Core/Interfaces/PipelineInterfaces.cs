@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using ScreenForge.Core.Models;
 
 namespace ScreenForge.Core.Interfaces;
@@ -7,7 +8,10 @@ namespace ScreenForge.Core.Interfaces;
 /// </summary>
 public interface IScreenCaptureService : IAsyncDisposable
 {
-    Task InitializeAsync(CancellationToken cancellationToken = default);
+    ChannelReader<CapturedVideoFrame> Frames { get; }
+    event EventHandler<string>? CaptureError;
+
+    Task InitializeAsync(CaptureRequest request, CancellationToken cancellationToken = default);
     Task StartAsync(CancellationToken cancellationToken = default);
     Task StopAsync(CancellationToken cancellationToken = default);
 }
