@@ -267,7 +267,7 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         Marshal.ThrowExceptionForHR(hr);
 
         var iidDxgiDevice = new Guid("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
-        Marshal.ThrowExceptionForHR(Marshal.QueryInterface(_d3dDevicePtr, ref iidDxgiDevice, out IntPtr dxgiDevicePtr));
+        Marshal.ThrowExceptionForHR(Marshal.QueryInterface(_d3dDevicePtr, in iidDxgiDevice, out IntPtr dxgiDevicePtr));
         try
         {
             Marshal.ThrowExceptionForHR(CreateDirect3D11DeviceFromDXGIDevice(dxgiDevicePtr, out IntPtr graphicsDevicePtr));
@@ -286,22 +286,7 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         }
     }
 
-    private static IGraphicsCaptureItemInterop GetCaptureItemInterop()
-    {
-        var iid = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
-        int hr = RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iid, out IntPtr factoryPtr);
-        Marshal.ThrowExceptionForHR(hr);
-        try
-        {
-            return (IGraphicsCaptureItemInterop)Marshal.GetObjectForIUnknown(factoryPtr);
-        }
-        finally
-        {
-            Marshal.Release(factoryPtr);
-        }
-    }
-
-    private static GraphicsCaptureItem CreateItemForDisplay(string? displayId)
+    private static unsafe GraphicsCaptureItem CreateItemForDisplay(string? displayId)
     {
         IntPtr targetMonitor = IntPtr.Zero;
         EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMon, IntPtr _, ref Rect _, IntPtr _) =>
@@ -314,34 +299,54 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         if (targetMonitor == IntPtr.Zero)
             throw new InvalidOperationException("No active display monitor found.");
 
-        var interop = GetCaptureItemInterop();
-        var iid = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760"); // IGraphicsCaptureItem
-        IntPtr itemPtr = interop.CreateForMonitor(targetMonitor, ref iid);
+        var iidInterop = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
+        Marshal.ThrowExceptionForHR(RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iidInterop, out IntPtr factoryPtr));
         try
         {
-            return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+            var iidItem = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760");
+            IntPtr itemPtr = IntPtr.Zero;
+            var createForMonitor = (delegate* unmanaged[Stdcall]<IntPtr, IntPtr, Guid*, IntPtr*, int>)(*(*(IntPtr***)factoryPtr + 4));
+            Marshal.ThrowExceptionForHR(createForMonitor(factoryPtr, targetMonitor, &iidItem, &itemPtr));
+            try
+            {
+                return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+            }
+            finally
+            {
+                if (itemPtr != IntPtr.Zero) Marshal.Release(itemPtr);
+            }
         }
         finally
         {
-            Marshal.Release(itemPtr);
+            Marshal.Release(factoryPtr);
         }
     }
 
-    private static GraphicsCaptureItem CreateItemForWindow(long? windowHandle)
+    private static unsafe GraphicsCaptureItem CreateItemForWindow(long? windowHandle)
     {
         if (windowHandle is null or 0)
             throw new InvalidOperationException("No window handle specified.");
 
-        var interop = GetCaptureItemInterop();
-        var iid = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760"); // IGraphicsCaptureItem
-        IntPtr itemPtr = interop.CreateForWindow(new IntPtr(windowHandle.Value), ref iid);
+        var iidInterop = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
+        Marshal.ThrowExceptionForHR(RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iidInterop, out IntPtr factoryPtr));
         try
         {
-            return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+            var iidItem = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760");
+            IntPtr itemPtr = IntPtr.Zero;
+            var createForWindow = (delegate* unmanaged[Stdcall]<IntPtr, IntPtr, Guid*, IntPtr*, int>)(*(*(IntPtr***)factoryPtr + 3));
+            Marshal.ThrowExceptionForHR(createForWindow(factoryPtr, new IntPtr(windowHandle.Value), &iidItem, &itemPtr));
+            try
+            {
+                return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+            }
+            finally
+            {
+                if (itemPtr != IntPtr.Zero) Marshal.Release(itemPtr);
+            }
         }
         finally
         {
-            Marshal.Release(itemPtr);
+            Marshal.Release(factoryPtr);
         }
     }
 
