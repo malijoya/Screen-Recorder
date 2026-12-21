@@ -81,6 +81,9 @@ public interface IRecordingStorage
     string GetDefaultOutputDirectory();
     string CreateTemporaryRecordingPath(string outputDirectory);
     string CreateFinalRecordingPath(string outputDirectory, DateTimeOffset timestamp);
+    Task<IReadOnlyList<RecordingMetadata>> GetRecordingsAsync(string outputDirectory, CancellationToken cancellationToken = default);
+    Task<RecordingMetadata> RenameRecordingAsync(string filePath, string newFileName, CancellationToken cancellationToken = default);
+    Task DeleteRecordingAsync(string filePath, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
