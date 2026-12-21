@@ -1,0 +1,87 @@
+<UserControl x:Class="ScreenForge.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="920">
+            <TextBlock Text="Settings" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="Configure video, audio, output directory, and appearance."
+                       Style="{StaticResource Text.Secondary}"
+                       Margin="0,4,0,20" />
+
+            <!-- Video Settings -->
+            <Border Style="{StaticResource Panel.Surface}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Video" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Resolution" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Frame Rate (FPS)" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding SelectedFps}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Quality Preset" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding QualityPresets}" SelectedItem="{Binding SelectedQuality}" />
+                    </Grid>
+
+                    <CheckBox Content="Prefer Hardware Encoding (with Software Fallback)"
+                              IsChecked="{Binding PreferHardwareEncoding}"
+                              Margin="0,4,0,8" />
+                    <CheckBox Content="Show Mouse Cursor"
+                              IsChecked="{Binding ShowCursor}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Output & Appearance -->
+            <Border Style="{StaticResource Panel.Surface}">
+                <StackPanel>
+                    <TextBlock Text="Output &amp; Appearance" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Output Directory" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding OutputDirectory}"
+                                 IsReadOnly="True"
+                                 AutomationProperties.Name="Output Directory"
+                                 Margin="0,0,8,0" />
+                        <Button Grid.Column="2"
+                                Content="Browse..."
+                                Style="{StaticResource Button.Secondary}"
+                                IsEnabled="False"
+                                ToolTip="Folder picker will be wired in Milestone 2/9" />
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Theme" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

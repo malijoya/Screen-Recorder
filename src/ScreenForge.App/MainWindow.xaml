@@ -1,0 +1,94 @@
+<Window x:Class="ScreenForge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ScreenForge.App.ViewModels"
+        xmlns:views="clr-namespace:ScreenForge.App.Views"
+        Title="{Binding AppTitle}"
+        Height="760"
+        Width="1200"
+        MinHeight="600"
+        MinWidth="900"
+        Background="{StaticResource Brush.Background.Base}"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RecordingViewModel}">
+            <views:RecordingView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+            <views:LibraryView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+            <views:AboutView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Sidebar -->
+        <Border Background="{StaticResource Brush.Background.Sidebar}"
+                BorderBrush="{StaticResource Brush.Border.Subtle}"
+                BorderThickness="0,0,1,0"
+                Padding="14,20">
+            <DockPanel>
+                <!-- App Brand -->
+                <StackPanel DockPanel.Dock="Top" Margin="8,0,8,24">
+                    <TextBlock Text="{Binding AppTitle}"
+                               FontFamily="{StaticResource Font.Primary}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Text.Primary}" />
+                    <TextBlock Text="{Binding AppVersion}"
+                               Style="{StaticResource Text.Caption}"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+
+                <!-- Footer -->
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="Local-First • Offline"
+                           Style="{StaticResource Text.Caption}"
+                           Margin="8,0" />
+
+                <!-- Navigation -->
+                <StackPanel>
+                    <RadioButton Content="Dashboard"
+                                 Style="{StaticResource Nav.RadioButton}"
+                                 IsChecked="True"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Dashboard" />
+                    <RadioButton Content="Recording"
+                                 Style="{StaticResource Nav.RadioButton}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Recording" />
+                    <RadioButton Content="Recordings Library"
+                                 Style="{StaticResource Nav.RadioButton}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Library" />
+                    <RadioButton Content="Settings"
+                                 Style="{StaticResource Nav.RadioButton}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Settings" />
+                    <RadioButton Content="About"
+                                 Style="{StaticResource Nav.RadioButton}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="About" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding CurrentViewModel}"
+                        Focusable="False" />
+    </Grid>
+</Window>

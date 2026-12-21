@@ -1,3 +1,5 @@
+using ScreenForge.Core.Models;
+
 namespace ScreenForge.Core.Interfaces;
 
 /// <summary>
@@ -70,6 +72,8 @@ public interface IRecordingStorage
 /// </summary>
 public interface IDeviceEnumerationService
 {
-    Task<IReadOnlyList<string>> GetDisplaysAsync(CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<string>> GetMicrophonesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DisplayInfo>> GetDisplaysAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<WindowInfo>> GetWindowsAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AudioDeviceInfo>> GetMicrophonesAsync(CancellationToken cancellationToken = default);
+    Task<AudioDeviceInfo?> GetDefaultPlaybackDeviceAsync(CancellationToken cancellationToken = default);
 }
