@@ -21,16 +21,26 @@ public interface IScreenCaptureService : IAsyncDisposable
 /// </summary>
 public interface IAudioCaptureService : IAsyncDisposable
 {
-    Task InitializeAsync(CancellationToken cancellationToken = default);
+    ChannelReader<AudioChunk> Chunks { get; }
+    event EventHandler<string>? CaptureError;
+
+    Task InitializeAsync(AudioCaptureRequest request, CancellationToken cancellationToken = default);
     Task StartAsync(CancellationToken cancellationToken = default);
     Task StopAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>
-/// Mixes, resamples, and channel-converts independent audio streams onto a unified timeline.
+/// Mixes independent audio streams onto a unified timeline without clipping.
 /// </summary>
 public interface IAudioMixer : IDisposable
 {
+    void Mix(
+        ReadOnlySpan<float> systemSamples,
+        float systemVolume,
+        ReadOnlySpan<float> micSamples,
+        float micVolume,
+        Span<float> output);
+
     void Reset();
 }
 

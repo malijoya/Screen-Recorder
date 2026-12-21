@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ScreenForge.App.ViewModels;
 using ScreenForge.Core.Interfaces;
 using ScreenForge.Core.Services;
+using ScreenForge.Infrastructure.Audio;
 using ScreenForge.Infrastructure.Capture;
 using ScreenForge.Infrastructure.Devices;
 using ScreenForge.Infrastructure.Encoding;
@@ -44,6 +45,8 @@ public partial class App : Application
         services.AddSingleton<IRecordingStorage, LocalRecordingStorage>();
         services.AddSingleton<IDeviceEnumerationService, WindowsDeviceEnumerationService>();
         services.AddTransient<IScreenCaptureService, WgcScreenCaptureService>();
+        services.AddTransient<IAudioCaptureService, WasapiAudioCaptureService>();
+        services.AddTransient<IAudioMixer, AudioMixer>();
         services.AddTransient<IVideoEncoder, FfmpegVideoEncoder>();
 
         services.AddSingleton<DashboardViewModel>();
