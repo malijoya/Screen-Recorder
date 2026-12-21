@@ -57,31 +57,32 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         if (!GraphicsCaptureSession.IsSupported())
             throw new PlatformNotSupportedException("Windows.Graphics.Capture is not supported on this system.");
 
-        _request = request;
-        CreateD3D11Device();
-
-        _captureItem = request.Mode switch
+        return Task.Run(() =>
         {
-            CaptureMode.Display => CreateItemForDisplay(request.DisplayId),
-            CaptureMode.Window => CreateItemForWindow(request.WindowHandle),
-            CaptureMode.Region => CreateItemForDisplay(request.DisplayId),
-            _ => throw new ArgumentOutOfRangeException(nameof(request.Mode))
-        };
+            _request = request;
+            CreateD3D11Device();
 
-        _captureItem.Closed += OnCaptureItemClosed;
-        _lastSize = _captureItem.Size;
+            _captureItem = request.Mode switch
+            {
+                CaptureMode.Display => CreateItemForDisplay(request.DisplayId),
+                CaptureMode.Window => CreateItemForWindow(request.WindowHandle),
+                CaptureMode.Region => CreateItemForDisplay(request.DisplayId),
+                _ => throw new ArgumentOutOfRangeException(nameof(request.Mode))
+            };
 
-        _framePool = Direct3D11CaptureFramePool.CreateFreeThreaded(
-            _winrtDevice!,
-            DirectXPixelFormat.B8G8R8A8UIntNormalized,
-            2,
-            _lastSize);
+            _captureItem.Closed += OnCaptureItemClosed;
+            _lastSize = _captureItem.Size;
 
-        _framePool.FrameArrived += OnFrameArrived;
-        _session = _framePool.CreateCaptureSession(_captureItem);
-        _session.IsCursorCaptureEnabled = request.ShowCursor;
+            _framePool = Direct3D11CaptureFramePool.CreateFreeThreaded(
+                _winrtDevice!,
+                DirectXPixelFormat.B8G8R8A8UIntNormalized,
+                2,
+                _lastSize);
 
-        return Task.CompletedTask;
+            _framePool.FrameArrived += OnFrameArrived;
+            _session = _framePool.CreateCaptureSession(_captureItem);
+            _session.IsCursorCaptureEnabled = request.ShowCursor;
+        }, cancellationToken);
     }
 
     public Task StartAsync(CancellationToken cancellationToken = default)
