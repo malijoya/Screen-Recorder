@@ -71,4 +71,16 @@ public sealed class RecordingServiceTests
 
         Assert.Equal(RecordingState.Idle, service.CurrentState);
     }
+
+    [Fact]
+    public async Task EncoderFailureOnStart_TransitionsToError()
+    {
+        await using var service = CreateService(out _, out var encoderMock);
+        encoderMock
+            .Setup(e => e.InitializeAsync(It.IsAny<VideoEncoderSettings>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("Encoder init failed"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(new RecordingSettings()));
+        Assert.Equal(RecordingState.Error, service.CurrentState);
+    }
 }

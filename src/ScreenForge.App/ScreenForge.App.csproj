@@ -8,6 +8,9 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>ScreenForge.App</RootNamespace>
     <AssemblyName>ScreenForge</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>ScreenForge</Product>
+    <Description>Native Windows Screen Recorder</Description>
   </PropertyGroup>
 
   <ItemGroup>

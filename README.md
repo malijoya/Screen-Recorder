@@ -48,7 +48,7 @@ cd "Personal Screenrecorder"
 dotnet restore ScreenForge.sln
 ```
 
-## Build & Run Instructions
+## Build, Test & Packaging Instructions
 
 ```powershell
 # Build the solution
@@ -57,9 +57,20 @@ dotnet build ScreenForge.sln
 # Run unit tests
 dotnet test ScreenForge.sln
 
-# Run the WPF application (once Milestone 2 is implemented)
+# Run the WPF application
 dotnet run --project src/ScreenForge.App/ScreenForge.App.csproj
+
+# Publish self-contained win-x64 build
+./scripts/publish.ps1
 ```
+
+## Usage & Troubleshooting
+
+- **Capture Modes:** Display, Window, or Region (`Windows.Graphics.Capture` + D3D11).
+- **Audio:** WASAPI microphone capture and system audio loopback (48 kHz stereo internal format).
+- **Output Files:** Saved to `%UserProfile%\Videos\ScreenForge\ScreenForge_YYYY-MM-DD_HH-mm-ss.mp4`.
+- **FFmpeg Requirement:** `ffmpeg.exe` must be available on `PATH` for H.264 MP4 encoding.
+- **Known Limitations:** Live A/V muxing into a single FFmpeg pass and hardware soak testing on physical multi-monitor setups require end-to-end verification on the target Windows machine.
 
 ---
 
