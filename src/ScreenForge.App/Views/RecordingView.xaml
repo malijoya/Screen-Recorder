@@ -21,21 +21,30 @@
                         VerticalAlignment="Center" />
             </Grid>
 
-            <!-- Capture Preview Placeholder -->
-            <Border Style="{StaticResource Panel.Surface}" Margin="0,0,0,16" MinHeight="200">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="Capture Source Preview"
-                               Style="{StaticResource Text.SectionTitle}"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding SelectedDisplay.DisplayLabel, FallbackValue='No display selected'}"
-                               Style="{StaticResource Text.Secondary}"
-                               Margin="0,6,0,0"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding EngineStatusNotice}"
-                               Style="{StaticResource Text.Caption}"
-                               Margin="0,8,0,0"
-                               HorizontalAlignment="Center" />
-                </StackPanel>
+            <!-- Capture Preview -->
+            <Border Style="{StaticResource Panel.Surface}" Margin="0,0,0,16" MinHeight="220">
+                <Grid>
+                    <Image Source="{Binding PreviewImage}"
+                           Stretch="Uniform"
+                           MaxHeight="320" />
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Capture Source Preview"
+                                   Style="{StaticResource Text.SectionTitle}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding SelectedDisplay.DisplayLabel, FallbackValue='No display selected'}"
+                                   Style="{StaticResource Text.Secondary}"
+                                   Margin="0,6,0,0"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding EngineStatusNotice}"
+                                   Style="{StaticResource Text.Caption}"
+                                   Margin="0,8,0,12"
+                                   HorizontalAlignment="Center" />
+                        <Button Content="Toggle Live Preview"
+                                Style="{StaticResource Button.Secondary}"
+                                Command="{Binding TogglePreviewCommand}"
+                                HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Source & Audio Controls -->
