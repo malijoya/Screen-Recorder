@@ -104,10 +104,22 @@ public sealed partial class RecordingViewModel : ObservableObject
                 else if (state is RecordingState.Idle or RecordingState.Completed or RecordingState.Error)
                 {
                     _timer.Stop();
-                    ElapsedText = "00:00:00";
+                    if (state != RecordingState.Completed)
+                        ElapsedText = "00:00:00";
                 }
             });
         };
+
+        if (_recordingService is Core.Services.RecordingService concreteService)
+        {
+            concreteService.ErrorOccurred += (_, msg) =>
+            {
+                Application.Current?.Dispatcher.Invoke(() =>
+                {
+                    DeviceStatusMessage = $"Recording error: {msg}";
+                });
+            };
+        }
 
         _ = RefreshDevicesAsync();
     }

@@ -168,9 +168,31 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         if (size.Width <= 0 || size.Height <= 0 || _d3dDevicePtr == IntPtr.Zero || _d3dContextPtr == IntPtr.Zero)
             return null;
 
-        var access = surface.As<IDirect3DDxgiInterfaceAccess>();
-        var iidTexture2D = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
-        IntPtr srcTexturePtr = access.GetInterface(ref iidTexture2D);
+        IntPtr surfaceAbi = MarshalInspectable<IDirect3DSurface>.FromManaged(surface);
+        if (surfaceAbi == IntPtr.Zero)
+            return null;
+
+        IntPtr srcTexturePtr = IntPtr.Zero;
+        try
+        {
+            var iidDxgiAccess = new Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1");
+            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(surfaceAbi, ref iidDxgiAccess, out IntPtr accessPtr));
+            try
+            {
+                var iidTexture2D = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+                var getInterface = (delegate* unmanaged[Stdcall]<IntPtr, Guid*, IntPtr*, int>)(*(*(IntPtr***)accessPtr + 3));
+                Marshal.ThrowExceptionForHR(getInterface(accessPtr, &iidTexture2D, &srcTexturePtr));
+            }
+            finally
+            {
+                Marshal.Release(accessPtr);
+            }
+        }
+        finally
+        {
+            Marshal.Release(surfaceAbi);
+        }
+
         if (srcTexturePtr == IntPtr.Zero)
             return null;
 
