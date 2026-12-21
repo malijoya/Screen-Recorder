@@ -300,7 +300,17 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
             throw new InvalidOperationException("No active display monitor found.");
 
         var iidInterop = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
-        Marshal.ThrowExceptionForHR(RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iidInterop, out IntPtr factoryPtr));
+        IntPtr hString = IntPtr.Zero;
+        Marshal.ThrowExceptionForHR(WindowsCreateString("Windows.Graphics.Capture.GraphicsCaptureItem", "Windows.Graphics.Capture.GraphicsCaptureItem".Length, out hString));
+        IntPtr factoryPtr = IntPtr.Zero;
+        try
+        {
+            Marshal.ThrowExceptionForHR(RoGetActivationFactory(hString, ref iidInterop, out factoryPtr));
+        }
+        finally
+        {
+            if (hString != IntPtr.Zero) WindowsDeleteString(hString);
+        }
         try
         {
             var iidItem = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760");
@@ -328,7 +338,17 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
             throw new InvalidOperationException("No window handle specified.");
 
         var iidInterop = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
-        Marshal.ThrowExceptionForHR(RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iidInterop, out IntPtr factoryPtr));
+        IntPtr hString = IntPtr.Zero;
+        Marshal.ThrowExceptionForHR(WindowsCreateString("Windows.Graphics.Capture.GraphicsCaptureItem", "Windows.Graphics.Capture.GraphicsCaptureItem".Length, out hString));
+        IntPtr factoryPtr = IntPtr.Zero;
+        try
+        {
+            Marshal.ThrowExceptionForHR(RoGetActivationFactory(hString, ref iidInterop, out factoryPtr));
+        }
+        finally
+        {
+            if (hString != IntPtr.Zero) WindowsDeleteString(hString);
+        }
         try
         {
             var iidItem = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760");
@@ -397,9 +417,18 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         IntPtr GetInterface([In] ref Guid iid);
     }
 
+    [DllImport("api-ms-win-core-winrt-string-l1-1-0.dll", PreserveSig = true)]
+    private static extern int WindowsCreateString(
+        [MarshalAs(UnmanagedType.LPWStr)] string sourceString,
+        int length,
+        out IntPtr hstring);
+
+    [DllImport("api-ms-win-core-winrt-string-l1-1-0.dll", PreserveSig = true)]
+    private static extern int WindowsDeleteString(IntPtr hstring);
+
     [DllImport("api-ms-win-core-winrt-l1-1-0.dll", PreserveSig = true)]
     private static extern int RoGetActivationFactory(
-        [MarshalAs(UnmanagedType.HString)] string activatableClassId,
+        IntPtr activatableClassId,
         ref Guid iid,
         out IntPtr factory);
 
