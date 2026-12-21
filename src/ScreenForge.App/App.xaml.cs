@@ -48,6 +48,7 @@ public partial class App : Application
         services.AddTransient<IAudioCaptureService, WasapiAudioCaptureService>();
         services.AddTransient<IAudioMixer, AudioMixer>();
         services.AddTransient<IVideoEncoder, FfmpegVideoEncoder>();
+        services.AddSingleton<IRecordingService, RecordingService>();
 
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<RecordingViewModel>();

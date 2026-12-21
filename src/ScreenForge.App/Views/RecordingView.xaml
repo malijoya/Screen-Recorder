@@ -105,13 +105,29 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding ConfigurationSummary}"
-                                   Style="{StaticResource Text.Caption}"
-                                   VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Content="Start Recording"
-                                Style="{StaticResource Button.Primary}"
-                                IsEnabled="False" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ConfigurationSummary}" Style="{StaticResource Text.Caption}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding CurrentState}" Style="{StaticResource Text.Body}" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding ElapsedText}" FontFamily="{StaticResource Font.Mono}" Style="{StaticResource Text.Body}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="{Binding PauseResumeLabel}"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Command="{Binding PauseResumeCommand}"
+                                    IsEnabled="{Binding CanPauseResume}"
+                                    Margin="0,0,8,0" />
+                            <Button Content="Stop"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Command="{Binding StopRecordingCommand}"
+                                    IsEnabled="{Binding CanStop}"
+                                    Margin="0,0,8,0" />
+                            <Button Content="Start Recording"
+                                    Style="{StaticResource Button.Primary}"
+                                    Command="{Binding StartRecordingCommand}"
+                                    IsEnabled="{Binding CanStart}" />
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
             </Border>

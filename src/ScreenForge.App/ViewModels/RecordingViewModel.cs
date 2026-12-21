@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ScreenForge.Core.Configuration;
@@ -15,7 +16,9 @@ public sealed partial class RecordingViewModel : ObservableObject
 {
     private readonly IDeviceEnumerationService _deviceService;
     private readonly IScreenCaptureService _captureService;
+    private readonly IRecordingService _recordingService;
     private readonly IRecordingClock _clock;
+    private readonly DispatcherTimer _timer;
     private CancellationTokenSource? _previewCts;
 
     [ObservableProperty]
@@ -51,38 +54,62 @@ public sealed partial class RecordingViewModel : ObservableObject
     [ObservableProperty]
     private WriteableBitmap? _previewImage;
 
+    [ObservableProperty]
+    private RecordingState _currentState = RecordingState.Idle;
+
+    [ObservableProperty]
+    private string _elapsedText = "00:00:00";
+
     public ObservableCollection<DisplayInfo> Displays { get; } = new();
     public ObservableCollection<WindowInfo> Windows { get; } = new();
     public ObservableCollection<AudioDeviceInfo> Microphones { get; } = new();
 
-    public string ConfigurationSummary => "1280×720 • 30 FPS • H.264 + AAC • Software Fallback";
-    public string EngineStatusNotice => "Recording engine not yet implemented (Milestones 4–8). Live capture preview is available below.";
+    public string ConfigurationSummary => "1280×720 • 30 FPS • H.264 (MP4)";
+    public string PauseResumeLabel => CurrentState == RecordingState.Paused ? "Resume" : "Pause";
+    public bool CanStart => CurrentState is RecordingState.Idle or RecordingState.Completed or RecordingState.Error;
+    public bool CanPauseResume => CurrentState is RecordingState.Recording or RecordingState.Paused;
+    public bool CanStop => CurrentState is RecordingState.Recording or RecordingState.Paused;
 
     public RecordingViewModel(
         IDeviceEnumerationService deviceService,
         IScreenCaptureService captureService,
+        IRecordingService recordingService,
         IRecordingClock clock)
     {
         _deviceService = deviceService;
         _captureService = captureService;
+        _recordingService = recordingService;
         _clock = clock;
-        _captureService.CaptureError += (_, msg) =>
+
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _timer.Tick += (_, _) => ElapsedText = _clock.GetElapsed().ToString(@"hh\:mm\:ss");
+
+        _recordingService.StateChanged += (_, state) =>
         {
             Application.Current?.Dispatcher.Invoke(() =>
             {
-                DeviceStatusMessage = msg;
-                IsPreviewRunning = false;
+                CurrentState = state;
+                OnPropertyChanged(nameof(PauseResumeLabel));
+                OnPropertyChanged(nameof(CanStart));
+                OnPropertyChanged(nameof(CanPauseResume));
+                OnPropertyChanged(nameof(CanStop));
+
+                if (state == RecordingState.Recording) _timer.Start();
+                else if (state is RecordingState.Idle or RecordingState.Completed or RecordingState.Error)
+                {
+                    _timer.Stop();
+                    ElapsedText = "00:00:00";
+                }
             });
         };
+
         _ = RefreshDevicesAsync();
     }
 
     [RelayCommand]
     public async Task RefreshDevicesAsync(CancellationToken cancellationToken = default)
     {
-        if (IsRefreshing)
-            return;
-
+        if (IsRefreshing) return;
         IsRefreshing = true;
         DeviceStatusMessage = string.Empty;
 
@@ -109,9 +136,6 @@ public sealed partial class RecordingViewModel : ObservableObject
                 ? $"WASAPI Loopback available ({playback.Name})"
                 : "No default playback device found";
         }
-        catch (OperationCanceledException)
-        {
-        }
         catch (Exception ex)
         {
             DeviceStatusMessage = $"Device enumeration error: {ex.Message}";
@@ -123,17 +147,72 @@ public sealed partial class RecordingViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task StartRecordingAsync()
+    {
+        try
+        {
+            DeviceStatusMessage = string.Empty;
+            var settings = new RecordingSettings
+            {
+                CaptureMode = CaptureMode,
+                DisplayId = SelectedDisplay?.DeviceId,
+                WindowHandle = SelectedWindow?.Handle,
+                CaptureSystemAudio = CaptureSystemAudio,
+                CaptureMicrophone = CaptureMicrophone,
+                MicrophoneDeviceId = SelectedMicrophone?.DeviceId
+            };
+            await _recordingService.StartAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            DeviceStatusMessage = $"Recording failed: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task PauseResumeAsync()
+    {
+        if (CurrentState == RecordingState.Recording)
+            await _recordingService.PauseAsync();
+        else if (CurrentState == RecordingState.Paused)
+            await _recordingService.ResumeAsync();
+    }
+
+    [RelayCommand]
+    private async Task StopRecordingAsync()
+    {
+        try
+        {
+            await _recordingService.StopAsync();
+        }
+        catch (Exception ex)
+        {
+            DeviceStatusMessage = $"Stop failed: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task CancelRecordingAsync()
+    {
+        await _recordingService.CancelAsync();
+    }
+
+    [RelayCommand]
     private async Task TogglePreviewAsync()
     {
         if (IsPreviewRunning)
         {
-            await StopPreviewAsync();
+            _previewCts?.Cancel();
+            _previewCts?.Dispose();
+            _previewCts = null;
+            await _captureService.StopAsync();
+            _clock.Reset();
+            IsPreviewRunning = false;
             return;
         }
 
         try
         {
-            DeviceStatusMessage = string.Empty;
             var request = new CaptureRequest(
                 CaptureMode,
                 SelectedDisplay?.DeviceId,
@@ -145,7 +224,6 @@ public sealed partial class RecordingViewModel : ObservableObject
             _clock.Start();
             await _captureService.InitializeAsync(request);
             await _captureService.StartAsync();
-
             _previewCts = new CancellationTokenSource();
             IsPreviewRunning = true;
             _ = RenderPreviewLoopAsync(_previewCts.Token);
@@ -155,16 +233,6 @@ public sealed partial class RecordingViewModel : ObservableObject
             DeviceStatusMessage = $"Preview failed: {ex.Message}";
             IsPreviewRunning = false;
         }
-    }
-
-    private async Task StopPreviewAsync()
-    {
-        _previewCts?.Cancel();
-        _previewCts?.Dispose();
-        _previewCts = null;
-        await _captureService.StopAsync();
-        _clock.Reset();
-        IsPreviewRunning = false;
     }
 
     private async Task RenderPreviewLoopAsync(CancellationToken ct)
