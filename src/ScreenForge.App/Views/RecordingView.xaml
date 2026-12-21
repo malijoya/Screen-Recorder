@@ -53,7 +53,51 @@
             <!-- Source & Audio Controls -->
             <Border Style="{StaticResource Panel.Surface}">
                 <StackPanel>
-                    <TextBlock Text="Source &amp; Audio" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+                    <TextBlock Text="Capture Mode &amp; Area (Display / Window / Bandicam-Style Region)" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+
+                    <WrapPanel Margin="0,0,0,12">
+                        <RadioButton Content="Display"
+                                     GroupName="RecCaptureMode"
+                                     IsChecked="True"
+                                     Style="{StaticResource Segment.RadioButton}"
+                                     Command="{Binding SetCaptureModeCommand}"
+                                     CommandParameter="Display"
+                                     Margin="0,0,8,0" />
+                        <RadioButton Content="Window"
+                                     GroupName="RecCaptureMode"
+                                     Style="{StaticResource Segment.RadioButton}"
+                                     Command="{Binding SetCaptureModeCommand}"
+                                     CommandParameter="Window"
+                                     Margin="0,0,8,0" />
+                        <RadioButton Content="Region / Area"
+                                     GroupName="RecCaptureMode"
+                                     Style="{StaticResource Segment.RadioButton}"
+                                     Command="{Binding SetCaptureModeCommand}"
+                                     CommandParameter="Region"
+                                     Margin="0,0,16,0" />
+                        <Button Content="Select Area..."
+                                Style="{StaticResource Button.Secondary}"
+                                Command="{Binding SelectAreaCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Full Size"
+                                Style="{StaticResource Button.Secondary}"
+                                Command="{Binding SetRegionPresetCommand}"
+                                CommandParameter="Full"
+                                Margin="0,0,8,0" />
+                        <Button Content="1280×720"
+                                Style="{StaticResource Button.Secondary}"
+                                Command="{Binding SetRegionPresetCommand}"
+                                CommandParameter="720p"
+                                Margin="0,0,8,0" />
+                        <Button Content="800×600"
+                                Style="{StaticResource Button.Secondary}"
+                                Command="{Binding SetRegionPresetCommand}"
+                                CommandParameter="800x600" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding RegionSummary}"
+                               Style="{StaticResource Text.Caption}"
+                               Margin="0,0,0,12" />
 
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>

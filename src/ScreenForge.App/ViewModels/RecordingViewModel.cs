@@ -25,6 +25,12 @@ public sealed partial class RecordingViewModel : ObservableObject
     private CaptureMode _captureMode = CaptureMode.Display;
 
     [ObservableProperty]
+    private CaptureRegion _selectedRegion = new(0, 0, 1280, 720);
+
+    public string RegionSummary => $"{SelectedRegion.Width}×{SelectedRegion.Height} at ({SelectedRegion.X}, {SelectedRegion.Y})";
+    public bool IsRegionMode => CaptureMode == CaptureMode.Region;
+
+    [ObservableProperty]
     private DisplayInfo? _selectedDisplay;
 
     [ObservableProperty]
@@ -146,6 +152,39 @@ public sealed partial class RecordingViewModel : ObservableObject
         }
     }
 
+    partial void OnCaptureModeChanged(CaptureMode value) => OnPropertyChanged(nameof(IsRegionMode));
+    partial void OnSelectedRegionChanged(CaptureRegion value) => OnPropertyChanged(nameof(RegionSummary));
+
+    [RelayCommand]
+    private void SetCaptureMode(string mode)
+    {
+        CaptureMode = Enum.TryParse<CaptureMode>(mode, out var parsed) ? parsed : CaptureMode.Display;
+    }
+
+    [RelayCommand]
+    private void SelectArea()
+    {
+        var selector = new Views.RegionSelectorWindow();
+        if (selector.ShowDialog() == true && selector.SelectedRegion is not null)
+        {
+            SelectedRegion = selector.SelectedRegion;
+            CaptureMode = CaptureMode.Region;
+        }
+    }
+
+    [RelayCommand]
+    private void SetRegionPreset(string preset)
+    {
+        CaptureMode = CaptureMode.Region;
+        SelectedRegion = preset switch
+        {
+            "Full" when SelectedDisplay is not null => new CaptureRegion(0, 0, SelectedDisplay.Width, SelectedDisplay.Height),
+            "720p" => new CaptureRegion(0, 0, 1280, 720),
+            "800x600" => new CaptureRegion(0, 0, 800, 600),
+            _ => new CaptureRegion(0, 0, 1280, 720)
+        };
+    }
+
     [RelayCommand]
     private async Task StartRecordingAsync()
     {
@@ -157,6 +196,7 @@ public sealed partial class RecordingViewModel : ObservableObject
                 CaptureMode = CaptureMode,
                 DisplayId = SelectedDisplay?.DeviceId,
                 WindowHandle = SelectedWindow?.Handle,
+                Region = CaptureMode == CaptureMode.Region ? SelectedRegion : null,
                 CaptureSystemAudio = CaptureSystemAudio,
                 CaptureMicrophone = CaptureMicrophone,
                 MicrophoneDeviceId = SelectedMicrophone?.DeviceId
@@ -217,7 +257,7 @@ public sealed partial class RecordingViewModel : ObservableObject
                 CaptureMode,
                 SelectedDisplay?.DeviceId,
                 SelectedWindow?.Handle,
-                CaptureMode == CaptureMode.Region ? new CaptureRegion(0, 0, 1280, 720) : null,
+                CaptureMode == CaptureMode.Region ? SelectedRegion : null,
                 TargetFps: 30,
                 ShowCursor: true);
 
