@@ -286,6 +286,21 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         }
     }
 
+    private static IGraphicsCaptureItemInterop GetCaptureItemInterop()
+    {
+        var iid = new Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356");
+        int hr = RoGetActivationFactory("Windows.Graphics.Capture.GraphicsCaptureItem", ref iid, out IntPtr factoryPtr);
+        Marshal.ThrowExceptionForHR(hr);
+        try
+        {
+            return (IGraphicsCaptureItemInterop)Marshal.GetObjectForIUnknown(factoryPtr);
+        }
+        finally
+        {
+            Marshal.Release(factoryPtr);
+        }
+    }
+
     private static GraphicsCaptureItem CreateItemForDisplay(string? displayId)
     {
         IntPtr targetMonitor = IntPtr.Zero;
@@ -299,10 +314,17 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         if (targetMonitor == IntPtr.Zero)
             throw new InvalidOperationException("No active display monitor found.");
 
-        var interop = GraphicsCaptureItem.As<IGraphicsCaptureItemInterop>();
-        var iid = typeof(GraphicsCaptureItem).GUID;
+        var interop = GetCaptureItemInterop();
+        var iid = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760"); // IGraphicsCaptureItem
         IntPtr itemPtr = interop.CreateForMonitor(targetMonitor, ref iid);
-        return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+        try
+        {
+            return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+        }
+        finally
+        {
+            Marshal.Release(itemPtr);
+        }
     }
 
     private static GraphicsCaptureItem CreateItemForWindow(long? windowHandle)
@@ -310,10 +332,17 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         if (windowHandle is null or 0)
             throw new InvalidOperationException("No window handle specified.");
 
-        var interop = GraphicsCaptureItem.As<IGraphicsCaptureItemInterop>();
-        var iid = typeof(GraphicsCaptureItem).GUID;
+        var interop = GetCaptureItemInterop();
+        var iid = new Guid("79C3F95B-31F7-4EC2-A464-632EF5D30760"); // IGraphicsCaptureItem
         IntPtr itemPtr = interop.CreateForWindow(new IntPtr(windowHandle.Value), ref iid);
-        return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+        try
+        {
+            return MarshalInspectable<GraphicsCaptureItem>.FromAbi(itemPtr);
+        }
+        finally
+        {
+            Marshal.Release(itemPtr);
+        }
     }
 
     private void CleanupCaptureSession()
@@ -362,6 +391,12 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
     {
         IntPtr GetInterface([In] ref Guid iid);
     }
+
+    [DllImport("api-ms-win-core-winrt-l1-1-0.dll", PreserveSig = true)]
+    private static extern int RoGetActivationFactory(
+        [MarshalAs(UnmanagedType.HString)] string activatableClassId,
+        ref Guid iid,
+        out IntPtr factory);
 
     [DllImport("d3d11.dll", EntryPoint = "D3D11CreateDevice")]
     private static extern int D3D11CreateDevice(
