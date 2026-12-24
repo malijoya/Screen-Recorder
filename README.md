@@ -44,7 +44,7 @@ ScreenForge is a native Windows desktop screen recording application built with 
 
 ```powershell
 git clone <repository-url>
-cd "Personal Screenrecorder"
+cd "Personal ScreenForge"
 dotnet restore ScreenForge.sln
 ```
 

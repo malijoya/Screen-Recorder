@@ -176,7 +176,7 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
         try
         {
             var iidDxgiAccess = new Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1");
-            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(surfaceAbi, ref iidDxgiAccess, out IntPtr accessPtr));
+            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(surfaceAbi, in iidDxgiAccess, out IntPtr accessPtr));
             try
             {
                 var iidTexture2D = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
