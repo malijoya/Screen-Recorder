@@ -255,9 +255,9 @@ public sealed partial class RecordingViewModel : ObservableObject
         if (IsPreviewRunning)
         {
             _previewCts?.Cancel();
+            await _captureService.StopAsync();
             _previewCts?.Dispose();
             _previewCts = null;
-            await _captureService.StopAsync();
             _clock.Reset();
             IsPreviewRunning = false;
             return;
@@ -276,6 +276,10 @@ public sealed partial class RecordingViewModel : ObservableObject
             _clock.Start();
             await _captureService.InitializeAsync(request);
             await _captureService.StartAsync();
+
+            // Drain any stale frames left in the channel from a previous preview session.
+            while (_captureService.Frames.TryRead(out _)) { }
+
             _previewCts = new CancellationTokenSource();
             IsPreviewRunning = true;
             _ = RenderPreviewLoopAsync(_previewCts.Token);
