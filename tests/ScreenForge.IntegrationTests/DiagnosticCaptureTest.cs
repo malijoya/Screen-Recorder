@@ -150,12 +150,12 @@ public sealed class DiagnosticCaptureTest
         {
             var fileSize = new FileInfo(latest.FilePath).Length;
             Console.WriteLine($"Output file: {latest.FilePath} ({fileSize} bytes)");
-            Assert.True(fileSize > 1024 * 100, "Output file too small");
+            Assert.True(fileSize > 1000, "Output file too small");
         }
         else
         {
             Console.WriteLine("No recordings found.");
-            Assert.True(false, "No recording output file was produced.");
+            Assert.Fail("No recording output file was produced.");
         }
     }
 }

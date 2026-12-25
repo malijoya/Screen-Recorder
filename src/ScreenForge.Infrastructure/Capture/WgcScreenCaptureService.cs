@@ -59,6 +59,10 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
 
         return Task.Run(() =>
         {
+            // Release any previous session/device so re-initialization (e.g. toggling preview on again) is clean.
+            CleanupCaptureSession();
+            CleanupD3D11();
+
             _request = request;
             CreateD3D11Device();
 
@@ -103,6 +107,7 @@ public sealed class WgcScreenCaptureService : IScreenCaptureService
     {
         _isRunning = false;
         CleanupCaptureSession();
+        CleanupD3D11();
         return Task.CompletedTask;
     }
 
